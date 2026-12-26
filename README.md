@@ -4,6 +4,8 @@
 
 Most networking tools match people who look alike. This one looks for something more useful: what one person needs and the other can actually do. If there is no good reason to talk, it says so.
 
+**[Try it in your browser](https://chiarabolzon.github.io/should-we-talk/)**. Nothing to install.
+
 ![A match result: who to talk to, why, and what each person can offer](docs/match.png)
 
 ## What you get
@@ -19,7 +21,13 @@ Event organisers, community managers, partnership teams, and anyone who wants fe
 
 ## Try it
 
-You need [Python](https://www.python.org/downloads/) installed. There is nothing else to install.
+Open **[the live demo](https://chiarabolzon.github.io/should-we-talk/)**. Six invented attendees are already loaded. Under **Who are you?** pick Aoife Kearney, then press **FIND MY PERSON**.
+
+![The home screen with the invented attendees](docs/home.png)
+
+### Run it on your computer
+
+You need [Python](https://www.python.org/downloads/). There is nothing else to install.
 
 1. On this page, click **Code**, then **Download ZIP**, and unzip it.
 2. Open a terminal in that folder and run:
@@ -30,10 +38,6 @@ You need [Python](https://www.python.org/downloads/) installed. There is nothing
 
 3. Open http://localhost:8765 in your browser.
 
-Six invented attendees are already loaded. Under **Who are you?** pick Aoife Kearney, then press **FIND MY PERSON**.
-
-![The home screen with the invented attendees](docs/home.png)
-
 ## Use it with real people
 
 1. Choose **Data**, then **Remove demo people**.
@@ -43,7 +47,7 @@ Six invented attendees are already loaded. Under **Who are you?** pick Aoife Kea
 
 ## Privacy
 
-- Profiles stay in your browser on your computer. There is no server and no account.
+- Profiles stay in your browser, also in the live demo. There is no account, and the app does not send them anywhere.
 - The page loads its fonts from Google and, when you upload a PDF, the PDF reader from cdnjs. Neither one receives the profiles.
 - The app does not open or scrape LinkedIn. You paste the text yourself.
 - Profiles are personal data. Ask people before adding them, and remove them after the event.
