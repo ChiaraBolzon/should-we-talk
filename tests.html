@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Should We Talk — Tests</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; background: #0f1226; color: #eef; padding: 24px; }
+  .ok { color: #5be3a3; } .bad { color: #ff7a7a; }
+  li { margin: 4px 0; } small { color: #aab; display: block; }
+</style>
+</head>
+<body>
+<h1>Should We Talk — test suite</h1>
+<p id="sum">Running…</p>
+<ul id="list"></ul>
+<script type="module">
+  import { results } from './js/tests.js';
+  const pass = results.filter((r) => r.ok).length;
+  document.getElementById('sum').innerHTML = `<b class="${pass === results.length ? 'ok' : 'bad'}">${pass}/${results.length} passed</b>`;
+  document.getElementById('list').innerHTML = results.map((r) =>
+    `<li class="${r.ok ? 'ok' : 'bad'}">${r.ok ? '✔' : '✘'} ${r.name}${r.err ? `<small>${r.err}</small>` : ''}</li>`).join('');
+  window.__TEST_RESULTS__ = results;
+</script>
+</body>
+</html>

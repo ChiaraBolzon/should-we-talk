@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The page may only load itself, Google Fonts and the PDF reader. It has no server to send profiles to. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; connect-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should We Talk?</title>
+<meta name="description" content="Find the one person in the room worth talking to — and exactly why.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><span></span><span></span></span>
+    <div>
+      <h1>SHOULD WE TALK?</h1>
+      <p class="tag">Find the one person in the room worth talking to — and exactly why.</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="btn ghost" id="dataBtn" aria-haspopup="true">Data ▾</button>
+    <div class="menu" id="dataMenu" hidden>
+      <button data-act="export">Export people (JSON)</button>
+      <button data-act="import">Import people (JSON)</button>
+      <button data-act="clear-demo">Remove demo people</button>
+      <button data-act="reset">Reset to demo data</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <button class="btn primary" id="addBtn">+ Add person</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage">
+    <ol class="steps">
+      <li><b>1</b> Add people from LinkedIn</li>
+      <li><b>2</b> Pick who you are</li>
+      <li><b>3</b> Find your person</li>
+    </ol>
+    <div class="who">
+      <h2>Who are you?</h2>
+      <div class="who-row" id="whoRow" role="radiogroup" aria-label="Choose yourself"></div>
+    </div>
+    <button class="find" id="findBtn" disabled>
+      <span class="find-label">FIND MY PERSON</span>
+      <span class="find-sub" id="findSub">Pick yourself above first</span>
+    </button>
+  </section>
+
+  <section class="people">
+    <div class="people-head">
+      <h2>In the room <span class="count" id="count"></span></h2>
+      <p class="hint">Facts come from LinkedIn text. <span class="pill inferred">Inferred</span> items are the engine's guesses, always labelled.</p>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<!-- Add / edit person -->
+<dialog id="personDlg" class="dlg">
+  <form method="dialog" class="dlg-inner" id="personForm" novalidate>
+    <header class="dlg-head">
+      <h2 id="dlgTitle">Add a person</h2>
+      <button class="x" value="cancel" aria-label="Close">×</button>
+    </header>
+
+    <div id="stepSource">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="paste" class="on">Paste profile text</button>
+        <button type="button" role="tab" data-tab="pdf">Upload LinkedIn PDF</button>
+        <button type="button" role="tab" data-tab="url">LinkedIn URL</button>
+      </div>
+      <div class="tab-body" data-body="paste">
+        <p class="help">On their LinkedIn profile, select everything (Ctrl/Cmd + A), copy, and paste here. Messy is fine.</p>
+        <textarea id="pasteText" rows="10" placeholder="Jane Doe&#10;Founder at Acme | Climate data&#10;Belfast, Northern Ireland&#10;About&#10;…&#10;Experience&#10;…"></textarea>
+      </div>
+      <div class="tab-body" data-body="pdf" hidden>
+        <p class="help">On LinkedIn: profile → <b>More</b> → <b>Save to PDF</b>. Upload that file (or a .txt with the profile text).</p>
+        <label class="drop" id="drop">
+          <input type="file" id="pdfFile" accept=".pdf,.txt,application/pdf,text/plain">
+          <span id="dropText">Drop the PDF here, or click to choose</span>
+        </label>
+      </div>
+      <div class="tab-body" data-body="url" hidden>
+        <p class="help">We keep the URL on the profile, but <b>this app does not fetch LinkedIn pages</b>: LinkedIn requires sign-in and blocks automated access, and we don't scrape.</p>
+        <input id="urlInput" type="url" placeholder="https://www.linkedin.com/in/…">
+        <p class="notice" id="urlNotice" hidden>URL saved. Now paste their profile text or upload their PDF so there is something real to analyse.</p>
+      </div>
+      <p class="err" id="srcErr" hidden></p>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" id="manualBtn">Skip — type it in manually</button>
+        <button type="button" class="btn primary" id="extractBtn">Extract profile →</button>
+      </div>
+    </div>
+
+    <div id="stepReview" hidden>
+      <div class="review">
+        <div class="col">
+          <h3><span class="pill fact">From profile</span> Facts</h3>
+          <p class="help">Extracted from the text. Check and correct. Empty = not found; nothing is filled in by guesswork.</p>
+          <div class="photo-row">
+            <div class="avatar lg" id="photoPreview"></div>
+            <label class="btn ghost sm">Add photo<input type="file" id="photoFile" accept="image/*" hidden></label>
+          </div>
+          <label>Name <input name="name" required></label>
+          <label>Headline <input name="headline"></label>
+          <div class="two"><label>Current role <input name="currentRole"></label><label>Company <input name="company"></label></div>
+          <div class="two"><label>Location <input name="location"></label><label>Industry <input name="industry" placeholder="Only if stated"></label></div>
+          <label>LinkedIn URL <input name="linkedinUrl" type="url"></label>
+          <label>About <textarea name="about" rows="4"></textarea></label>
+          <label>Skills <small>(comma separated)</small><input name="skills"></label>
+          <div id="factLists"></div>
+        </div>
+        <div class="col">
+          <h3><span class="pill answer">Right now</span> Three quick questions</h3>
+          <p class="help">Optional, but these count more than old LinkedIn history.</p>
+          <label>What are you working on right now?<textarea name="workingOn" rows="2"></textarea></label>
+          <label>What do you need help with right now?<textarea name="needHelp" rows="2"></textarea></label>
+          <label>What can you help someone else with right now?<textarea name="canHelp" rows="2"></textarea></label>
+          <h3 class="mt"><span class="pill inferred">Inferred</span> What the engine reads into it</h3>
+          <p class="help">Not facts. Derived from keywords in the text above, each with its source.</p>
+          <div id="inferPanel" class="infer"></div>
+        </div>
+      </div>
+      <p class="err" id="revErr" hidden></p>
+      <div class="dlg-foot">
+        <button type="button" class="btn ghost" id="backBtn">← Back</button>
+        <button type="button" class="btn primary" id="saveBtn">Save person</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<!-- Result -->
+<div class="result" id="result" hidden>
+  <button class="x close-result" id="closeResult" aria-label="Close">×</button>
+  <div class="scan" id="scan">
+    <div class="radar"><span></span><span></span><span></span></div>
+    <p id="scanText">Reading profiles…</p>
+  </div>
+  <div class="reveal" id="reveal" hidden></div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

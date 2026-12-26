@@ -1,0 +1,9 @@
+{
+  "name": "should-we-talk",
+  "version": "1.0.0",
+  "description": "Finds the one person at an event worth talking to, and explains why with evidence from both profiles.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node run-tests.js" }
+}

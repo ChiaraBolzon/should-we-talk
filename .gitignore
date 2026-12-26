@@ -1,0 +1,5 @@
+# Exported attendee lists hold real people's data. Never commit them.
+should-we-talk-people*.json
+*.pdf
+.DS_Store
+Thumbs.db
